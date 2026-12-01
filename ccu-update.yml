@@ -1,0 +1,53 @@
+# .github/workflows/ccu-update.yml
+# Atualiza o histórico de CCU (pasta ccu-history/) a partir do scorg.tools.
+# Barato: na maioria das execuções faz 1 requisição e sai; só varre as naves
+# quando o scorg tem um snapshot novo. Comita de volta no repo se algo mudou.
+
+name: CCU History Update
+
+on:
+  schedule:
+    # Horários em UTC. BRT = UTC-3 (sem horário de verão).
+    - cron: '1 * * * *'    # todo :01 de cada hora (13:01, 14:01, ... BRT)
+    - cron: '5 16 * * *'   # 16:05 UTC = 13:05 BRT (checagem extra)
+    - cron: '10 16 * * *'  # 16:10 UTC = 13:10 BRT (checagem extra)
+  workflow_dispatch: {}      # permite rodar manualmente pelo botão "Run workflow"
+
+# necessário para o job conseguir comitar/empurrar de volta no repositório
+permissions:
+  contents: write
+
+# evita execuções sobrepostas (uma varredura longa não é cancelada pela próxima)
+concurrency:
+  group: ccu-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run updater
+        run: node ccu-update.js
+        # Se a pasta de dados não for "ccu-history" na raiz, descomente e ajuste:
+        # env:
+        #   CCU_DATA_DIR: ccu-history
+
+      - name: Commit & push se houver mudanças
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ccu-history
+          if git diff --staged --quiet; then
+            echo "Sem mudanças para comitar."
+          else
+            git commit -m "chore(ccu): atualiza histórico de CCU [skip ci]"
+            git push
+          fi
