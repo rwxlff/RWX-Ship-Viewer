@@ -36,6 +36,7 @@ const UA = 'RWX-CCU-Update/1.0 (github-actions, personal)';
 const SHIPS_DIR = path.join(DATA_DIR, 'ships');
 const INDEX_FILE = path.join(DATA_DIR, 'index.json');
 const SYNC_FILE = path.join(DATA_DIR, '_sync.json');
+const PRICES_FILE = path.join(DATA_DIR, 'prices.json'); // consulta rápida: { id: [msrp, warbond] } em USD
 
 // ===================== HELPERS =====================
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -130,10 +131,34 @@ function rebuildIndex() {
   writeJSON(INDEX_FILE, idx);
 }
 
+// Consulta rápida de preços: { id: [msrp, warbond] } em USD (savings = msrp - warbond).
+// msrp = preço padrão atual (current_value); warbond = último preço warbond conhecido.
+function rebuildPrices() {
+  const out = {};
+  try {
+    for (const f of fs.readdirSync(SHIPS_DIR)) {
+      if (!f.endsWith('.json')) continue;
+      const d = readJSON(path.join(SHIPS_DIR, f), null);
+      if (!d || d.id == null) continue;
+      const msrp = (d.current_value != null) ? d.current_value : (d.ccu_value != null ? d.ccu_value : null);
+      if (msrp == null) continue;
+      let warbond = null; // último evento com preço warbond (do mais novo para o mais antigo)
+      if (Array.isArray(d.events)) {
+        for (let i = d.events.length - 1; i >= 0; i--) {
+          if (d.events[i] && d.events[i].warbond != null) { warbond = d.events[i].warbond; break; }
+        }
+      }
+      out[d.id] = [msrp, warbond];
+    }
+  } catch (e) {}
+  writeJSON(PRICES_FILE, out);
+}
+
 // ===================== MAIN =====================
 (async () => {
   try {
     fs.mkdirSync(SHIPS_DIR, { recursive: true });
+    rebuildPrices(); // garante o prices.json a partir dos arquivos atuais (mesmo sem snapshot novo)
     const sync = readJSON(SYNC_FILE, { lastSid: 0 });
 
     // 1) porta de entrada barata: há snapshot novo no scorg?
@@ -169,6 +194,7 @@ function rebuildIndex() {
     }
 
     rebuildIndex();
+    rebuildPrices(); // regera o prices.json com os dados recém-varridos
     writeJSON(SYNC_FILE, { lastSid: latestSid, updatedAt: new Date().toISOString(), lastChanged: changed });
     console.log(`✅ done: ${checked} checked, ${changed} updated, ${failed} failed.`);
   } catch (e) {
