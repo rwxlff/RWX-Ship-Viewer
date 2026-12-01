@@ -40,14 +40,24 @@ jobs:
         # env:
         #   CCU_DATA_DIR: ccu-history
 
-      - name: Commit & push se houver mudanças
+      - name: Commit & push if changed
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add ccu-history
           if git diff --staged --quiet; then
-            echo "Sem mudanças para comitar."
-          else
-            git commit -m "chore(ccu): atualiza histórico de CCU [skip ci]"
-            git push
+            echo "Nothing to commit."
+            exit 0
           fi
+          git commit -m "chore(ccu): update CCU history [skip ci]"
+          # Tenta empurrar; se o remoto avançou (execuções concorrentes), rebaseia
+          # mantendo a nossa versão nos conflitos e tenta de novo. Nunca fica vermelho por isso.
+          for i in 1 2 3; do
+            if git push; then
+              echo "Pushed."
+              exit 0
+            fi
+            echo "Push rejected (remote moved). Rebasing and retrying ($i)..."
+            git pull --rebase -X theirs --autostash origin "${GITHUB_REF_NAME}" || true
+          done
+          git push

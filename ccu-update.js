@@ -141,13 +141,13 @@ function rebuildIndex() {
     const csrfM = ccuHtml.match(/<meta[^>]*name="csrf-token"[^>]*content="([^"]+)"/i);
     csrf = csrfM ? csrfM[1] : '';
     const latestSid = parseLatestSid(ccuHtml);
-    if (!latestSid) { console.log('⚠️ não consegui ler o snapshot mais recente — abortando sem erro'); return; }
+    if (!latestSid) { console.log('⚠️ could not read latest snapshot — aborting without error'); return; }
 
     if (latestSid === sync.lastSid) {
-      console.log(`✓ sem novidade (snapshot ${latestSid} já processado). Nada a fazer.`);
+      console.log(`✓ nothing new (snapshot ${latestSid} already processed). Nothing to do.`);
       return;
     }
-    console.log(`🔔 snapshot novo: ${latestSid} (anterior: ${sync.lastSid}). Varrendo naves…`);
+    console.log(`🔔 new snapshot: ${latestSid} (previous: ${sync.lastSid}). Scanning ships…`);
 
     // 2) varre as naves e regrava as que mudaram
     const ships = parseShipList(ccuHtml);
@@ -160,19 +160,19 @@ function rebuildIndex() {
         const file = path.join(SHIPS_DIR, id + '.json');
         const prev = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
         const next = JSON.stringify(rec);
-        if (prev !== next) { fs.writeFileSync(file, next); changed++; console.log(`  • atualizado: ${rec.name} (#${id})`); }
+        if (prev !== next) { fs.writeFileSync(file, next); changed++; console.log(`  • updated: ${rec.name} (#${id})`); }
         checked++;
       } catch (e) {
-        failed++; console.log(`  ! falha em #${id}: ${String(e.message || e)}`);
+        failed++; console.log(`  ! failed on #${id}: ${String(e.message || e)}`);
       }
       await sleep(REQ_DELAY_MS);
     }
 
     rebuildIndex();
     writeJSON(SYNC_FILE, { lastSid: latestSid, updatedAt: new Date().toISOString(), lastChanged: changed });
-    console.log(`✅ concluído: ${checked} verificadas, ${changed} atualizadas, ${failed} falhas.`);
+    console.log(`✅ done: ${checked} checked, ${changed} updated, ${failed} failed.`);
   } catch (e) {
-    console.error('❌ erro geral (sai sem quebrar o job):', String(e.message || e));
+    console.error('❌ general error (exiting without failing the job):', String(e.message || e));
     // exit 0 mesmo assim: o cron tenta de novo depois
   }
 })();
