@@ -77,6 +77,9 @@ function parseStatuses(valueHtml) {
   const w = text.match(/Warbond:\s*\$?([\d,]+)/i);
   if (w) out.push({ type: 'warbond', warbond: num(w[1]) });
   if (/Warbond ended/i.test(text)) out.push({ type: 'warbond_ended' });
+  // mudança de preço do standard (ex.: "Price increased to $110" / "Price reduced to $100")
+  const pc = text.match(/Price\s+(?:increased|reduced|changed|updated)\s+to\s*\$?([\d,]+)/i);
+  if (pc) out.push({ type: 'price_change', price: num(pc[1]) });
   return out;
 }
 function parseShipInfo(html, id) {
