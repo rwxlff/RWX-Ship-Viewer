@@ -73,7 +73,9 @@ function parseStatuses(valueHtml) {
   const a = text.match(/Available on sale:\s*\$?([\d,]+)/i);
   if (a) out.push({ type: 'available', price: num(a[1]) });
   if (/No longer on sale/i.test(text)) out.push({ type: 'no_longer' });
-  if (/Ship first introduced/i.test(text)) { const iv = text.match(/Initial value:\s*\$?([\d,]+)/i); out.push({ type: 'introduced', price: iv ? num(iv[1]) : null }); }
+  // "valor inicial" (inclui naves nunca vendidas em CCU, ex.: Glaive, que só têm "Initial value: $X").
+  // Só conta como 'introduced' quando NÃO há venda/warbond na mesma linha (senão já vira 'available').
+  if (/Initial value/i.test(text) && !/Available on sale/i.test(text) && !/Warbond:/i.test(text)) { const iv = text.match(/Initial value:\s*\$?([\d,]+)/i); out.push({ type: 'introduced', price: iv ? num(iv[1]) : null }); }
   const w = text.match(/Warbond:\s*\$?([\d,]+)/i);
   if (w) out.push({ type: 'warbond', warbond: num(w[1]) });
   if (/Warbond ended/i.test(text)) out.push({ type: 'warbond_ended' });
