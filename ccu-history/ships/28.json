@@ -1,1 +1,1 @@
-{"id":28,"name":"Idris-P","manufacturer":"Aegis Dynamics","ingame_price":null,"ccu_value":1900,"current_value":1900,"events":[]}
+{"id":28,"name":"Idris-P","manufacturer":"Aegis Dynamics","ingame_price":null,"ccu_value":1900,"current_value":1900,"events":[{"date":"2021-11-18","event":null,"type":"introduced","price":1500},{"date":"2025-05-15","event":null,"type":"price_change","price":1900}]}

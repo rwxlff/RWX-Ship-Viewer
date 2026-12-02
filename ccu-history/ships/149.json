@@ -1,1 +1,1 @@
-{"id":149,"name":"Pioneer","manufacturer":"Consolidated Outland","ingame_price":null,"ccu_value":925,"current_value":925,"events":[]}
+{"id":149,"name":"Pioneer","manufacturer":"Consolidated Outland","ingame_price":null,"ccu_value":925,"current_value":925,"events":[{"date":"2021-11-18","event":null,"type":"introduced","price":850},{"date":"2024-11-27","event":null,"type":"price_change","price":925}]}
