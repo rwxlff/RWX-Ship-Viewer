@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "RWX Ship Viewer",
-  "version": "1.0.5",
-  "description": "View all Star Citizen ships with detailed specs and prices, collected from the official RSI and UEX Corp websites.",
+  "version": "1.1.0",
+  "description": "Browse every Star Citizen ship with specs, prices, media and 3D models, directly on the RSI website.",
   "permissions": [
     "activeTab",
     "scripting",
@@ -10,12 +10,16 @@
   ],
   "host_permissions": [
     "https://robertsspaceindustries.com/*",
+    "https://media.robertsspaceindustries.com/*",
     "https://support.robertsspaceindustries.com/*",
     "https://api.uexcorp.uk/*",
-    "https://raw.githubusercontent.com/*"
+    "https://api.star-citizen.wiki/*",
+    "https://raw.githubusercontent.com/*",
+    "https://www.youtube.com/*"
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
   },
   "action": {
     "default_popup": "popup.html",
@@ -53,8 +57,17 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["ship-viewer.js", "uex-api.js"],
-      "matches": ["<all_urls>"]
+      "resources": ["ship-viewer.js", "uex-api.js", "scwiki-api.js", "holo3d.js", "lib/lzma.js", "lib/ctm.js", "lib/three.min.js"],
+      "matches": [
+        "https://robertsspaceindustries.com/*",
+        "https://*.robertsspaceindustries.com/*"
+      ]
     }
-  ]
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "rwx-ship-viewer@rwxlff.github.io",
+      "strict_min_version": "128.0"
+    }
+  }
 }

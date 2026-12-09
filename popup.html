@@ -11,9 +11,18 @@
       box-sizing: border-box;
     }
 
-    body {
+    /* Largura fixa; altura automática (o navegador dimensiona o popup pelo
+       conteúdo). Barras de rolagem por interferência de outras extensões são
+       tratadas no popup.js (remoção de custom elements injetados). */
+    html, body {
       width: 750px;
+      min-width: 750px;
+      max-width: 750px;
+    }
+
+    body {
       padding: 0;
+      overflow-x: hidden;
       font-family: 'Electrolize', Arial, sans-serif;
       background: linear-gradient(135deg, #0a1e2e 0%, #0d2438 100%);
       color: #e0f3ff;
@@ -21,7 +30,7 @@
 
     .header {
       background: linear-gradient(135deg, #1a4a6f 0%, #0f3552 100%);
-      padding: 10px;
+      padding: 6px 10px;
       border-bottom: 2px solid rgba(64, 169, 255, 0.3);
     }
 
@@ -38,8 +47,8 @@
     }
 
     .logo img {
-      width: 40px;
-      height: 40px;
+      width: 32px;
+      height: 32px;
       filter: brightness(0) saturate(100%) invert(65%) sepia(16%) saturate(1249%) hue-rotate(155deg) brightness(93%) contrast(90%);
     }
 
@@ -50,7 +59,7 @@
     }
 
     .title-block h1 {
-      font-size: 18px;
+      font-size: 16px;
       color: #40a9ff;
       text-shadow: 0 0 10px rgba(64, 169, 255, 0.5);
     }
@@ -78,26 +87,27 @@
     }
 
     .content {
-      padding: 15px;
+      /* padding vertical reduzido (15->11) para caber no teto de 600px do popup no Firefox */
+      padding: 11px 15px;
     }
 
     .info-box {
       background: rgba(16, 32, 48, 0.5);
       border: 1px solid rgba(64, 169, 255, 0.3);
       border-radius: 6px;
-      padding: 15px;
-      margin-bottom: 15px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
     }
 
     .info-box h3 {
       font-size: 13px;
       color: #40a9ff;
-      margin-bottom: 8px;
+      margin-bottom: 5px;
     }
 
     .info-box p {
       font-size: 12px;
-      line-height: 1.6;
+      line-height: 1.4;
       color: #d0e7f5;
     }
 
@@ -149,10 +159,10 @@
     .features {
       border-radius: 6px;
       padding: 2px;
-      margin-top: 10px;
+      margin-top: 6px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      gap: 6px;
     }
 
     .features-column {
@@ -168,10 +178,10 @@
     .features li {
       font-size: 11px;
       color: #88c0d0;
-      padding: 5px 0;
+      padding: 2px 0;
       padding-left: 18px;
       position: relative;
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
     .features li:before {
@@ -261,6 +271,27 @@
     .position-label select {
       cursor: pointer;
       min-width: 110px;
+      /* remove a seta nativa e desenha uma no tema (azul) */
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      padding-right: 26px;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2340a9ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      background-size: 11px;
+    }
+
+    /* lista de opções no tema do projeto */
+    .position-label select option {
+      background: #0d2438;
+      color: #e0f3ff;
+    }
+
+    .position-label select option:checked {
+      background: #40a9ff;
+      color: #06131f;
+      font-weight: 600;
     }
 
     .position-label input {
@@ -274,9 +305,14 @@
       box-shadow: 0 0 6px rgba(64, 169, 255, 0.3);
     }
 
+    /* remove as setas nativas (spinner) dos campos numéricos X/Y — ficavam fora do tema */
     .position-label input::-webkit-inner-spin-button,
     .position-label input::-webkit-outer-spin-button {
-      opacity: 1;
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .position-label input[type="number"] {
+      -moz-appearance: textfield;
     }
 
     .status-indicator {
@@ -339,9 +375,16 @@
     }
 
     .key-select {
-      background: linear-gradient(135deg, #1a4a6f 0%, #0f3552 100%);
+      /* remove a seta nativa e desenha uma clara sobre o gradiente */
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23cfe6f5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"), linear-gradient(135deg, #1a4a6f 0%, #0f3552 100%);
+      background-repeat: no-repeat, no-repeat;
+      background-position: right 8px center, center;
+      background-size: 11px, cover;
       color: #fff;
-      padding: 4px 8px;
+      padding: 4px 24px 4px 10px;
       border-radius: 4px;
       font-size: 11px;
       font-weight: bold;
@@ -380,6 +423,38 @@
       background: #40a9ff;
       color: #fff;
     }
+
+    /* ===== dropdown customizado do keybind (lista com barra fina e no tema) ===== */
+    .rwx-kb { position: relative; display: inline-block; }
+    .rwx-kb-trigger {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(135deg, #1a4a6f 0%, #0f3552 100%);
+      color: #fff; font-weight: bold; font-size: 11px;
+      border: 1px solid rgba(64, 169, 255, 0.4); border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); cursor: pointer;
+      padding: 4px 10px; min-width: 50px; outline: none; transition: all 0.3s;
+    }
+    .rwx-kb-trigger:hover { border-color: #40a9ff; box-shadow: 0 0 8px rgba(64, 169, 255, 0.4); }
+    .rwx-kb-caret { color: #cfe6f5; font-size: 9px; transition: transform 0.2s; }
+    .rwx-kb.open .rwx-kb-caret { transform: rotate(180deg); }
+    .rwx-kb-menu {
+      display: none; position: absolute; top: calc(100% + 4px); left: 0; z-index: 50;
+      min-width: 100%; max-height: 220px; overflow-y: auto;
+      background: #0d2438; border: 1px solid rgba(64, 169, 255, 0.4); border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); padding: 4px;
+      scrollbar-width: thin; scrollbar-color: rgba(64, 169, 255, 0.5) transparent;
+    }
+    .rwx-kb.open .rwx-kb-menu { display: block; }
+    .rwx-kb-menu::-webkit-scrollbar { width: 8px; }
+    .rwx-kb-menu::-webkit-scrollbar-track { background: transparent; }
+    .rwx-kb-menu::-webkit-scrollbar-thumb { background: rgba(64, 169, 255, 0.45); border-radius: 4px; }
+    .rwx-kb-menu::-webkit-scrollbar-thumb:hover { background: rgba(64, 169, 255, 0.7); }
+    .rwx-kb-item {
+      padding: 5px 10px; font-size: 11px; color: #d0e7f5; border-radius: 4px;
+      cursor: pointer; text-align: center; font-weight: 600;
+    }
+    .rwx-kb-item:hover { background: rgba(64, 169, 255, 0.18); color: #eaf6ff; }
+    .rwx-kb-item.selected { background: #40a9ff; color: #06131f; }
 
     .keybind-hint {
       font-size: 10px;
@@ -574,7 +649,7 @@
       <div class="title-block">
         <div class="title-line">
           <h1>RWX Ship Viewer</h1>
-          <span class="version">v1.0.5</span>
+          <span class="version" id="rwx-version">v1.1.0</span>
         </div>
       </div>
 
@@ -623,6 +698,16 @@
               <input type="number" id="positionY" min="0" max="200" value="20" />
             </label>
           </div>
+
+          <div class="position-controls">
+            <label class="position-label">
+              Action:
+              <select id="actionSelect">
+                <option value="viewer">Open RWX Ship Viewer</option>
+                <option value="upgrades">Open RSI Upgrades</option>
+              </select>
+            </label>
+          </div>
         </div>
 
         <div class="keybind-box">
@@ -633,78 +718,13 @@
               <span class="key-plus">+</span>
               <span class="key-badge">Shift</span>
               <span class="key-plus">+</span>
-              <select id="keybindSelect" class="key-select">
-
-                <!-- Letras A-Z -->
-                <option value="A">A</option>
-                <option value="B">B</option>
-                <option value="C">C</option>
-                <option value="D">D</option>
-                <option value="E">E</option>
-                <option value="F">F</option>
-                <option value="G">G</option>
-                <option value="H">H</option>
-                <option value="I">I</option>
-                <option value="J">J</option>
-                <option value="K">K</option>
-                <option value="L">L</option>
-                <option value="M">M</option>
-                <option value="N">N</option>
-                <option value="O">O</option>
-                <option value="P">P</option>
-                <option value="Q">Q</option>
-                <option value="R">R</option>
-                <option value="S" selected>S</option>
-                <option value="T">T</option>
-                <option value="U">U</option>
-                <option value="V">V</option>
-                <option value="W">W</option>
-                <option value="X">X</option>
-                <option value="Y">Y</option>
-                <option value="Z">Z</option>
-                
-                <!-- Números 0-9 -->
-                <option value="0">0</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                
-                <!-- Teclas de Função F1-F12 -->
-                <option value="F1">F1</option>
-                <option value="F2">F2</option>
-                <option value="F3">F3</option>
-                <option value="F4">F4</option>
-                <option value="F5">F5</option>
-                <option value="F6">F6</option>
-                <option value="F7">F7</option>
-                <option value="F8">F8</option>
-                <option value="F9">F9</option>
-                <option value="F10">F10</option>
-                <option value="F11">F11</option>
-                <option value="F12">F12</option>
-                
-                <!-- Teclas Especiais -->
-                <option value="Enter">Enter</option>
-                <option value="Insert">Insert</option>
-                <option value="Delete">Delete</option>
-                <option value="Home">Home</option>
-                <option value="End">End</option>
-                <option value="PageUp">PgUp</option>
-                <option value="PageDown">PgDn</option>
-                
-                <!-- Setas -->
-                <option value="ArrowUp">↑ Up</option>
-                <option value="ArrowDown">↓ Down</option>
-                <option value="ArrowLeft">← Left</option>
-                <option value="ArrowRight">→ Right</option>
-
-              </select>
+              <div class="rwx-kb" id="keybindWidget">
+                <button type="button" class="rwx-kb-trigger" id="keybindTrigger">
+                  <span id="keybindValue">S</span>
+                  <span class="rwx-kb-caret">▾</span>
+                </button>
+                <div class="rwx-kb-menu" id="keybindMenu"></div>
+              </div>
             </div>
           </div>
           <div class="keybind-hint">
@@ -714,7 +734,14 @@
 
         <div class="info-box">
           <h3>Welcome!</h3>
-          <p>View all Star Citizen ships with detailed information, prices, and technical specifications quickly and easily. All information is collected from the RSI website and the UEX Corp website.</p>
+          <p>View all Star Citizen ships with detailed information, prices, technical specifications, and CCU availability history quickly and easily.</p>
+          <p style="margin-top:6px;">Data is collected from several sources:</p>
+          <ul style="margin:3px 0 0;padding-left:18px;line-height:1.4;">
+            <li><b>RSI</b> — ship list, official USD prices &amp; images</li>
+            <li><b>UEX Corp</b> — in-game aUEC prices</li>
+            <li><b>Star Citizen Wiki</b> — hull/shield HP, quantum &amp; hydrogen fuel, and components</li>
+            <li><b>scorg.tools</b> — CCU availability history</li>
+          </ul>
         </div>
       </div>
 

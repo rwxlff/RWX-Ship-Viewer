@@ -1,6 +1,8 @@
 // popup.js - Script do popup da extensão
 
 document.addEventListener('DOMContentLoaded', () => {
+  // versão exibida vem do manifest (nunca mais dessincroniza)
+  try { const vEl = document.getElementById('rwx-version'); if (vEl) vEl.textContent = 'v' + chrome.runtime.getManifest().version; } catch (e) {}
   const openViewerBtn = document.getElementById('openViewer');
   const openRSIBtn = document.getElementById('openRSI');
   const toggleButton = document.getElementById('toggleButton');
@@ -72,6 +74,29 @@ document.addEventListener('DOMContentLoaded', () => {
   positionX.addEventListener('change', savePosition);
   positionY.addEventListener('change', savePosition);
 
+  // Ação do botão flutuante (viewer ou upgrades oficiais)
+  const actionSelect = document.getElementById('actionSelect');
+
+  chrome.storage.local.get(['rwx_button_action'], (result) => {
+    actionSelect.value = result.rwx_button_action || 'viewer';
+  });
+
+  actionSelect.addEventListener('change', async () => {
+    const action = actionSelect.value;
+    await chrome.storage.local.set({ rwx_button_action: action });
+    console.log('Button action saved:', action);
+
+    // Enviar para todas as abas
+    const tabs = await chrome.tabs.query({});
+    for (const tab of tabs) {
+      try {
+        await chrome.tabs.sendMessage(tab.id, { action: 'updateButtonAction', buttonAction: action });
+      } catch (error) {
+        // Ignora erros
+      }
+    }
+  });
+
   // Carregar estado salvo
   chrome.storage.local.get([BUTTON_STATE_KEY], (result) => {
     console.log('Storage result:', result);
@@ -126,9 +151,10 @@ document.addEventListener('DOMContentLoaded', () => {
         
         await chrome.scripting.executeScript({
           target: { tabId: tab.id },
+          world: 'MAIN', // acessa window.RWXShipViewer, definido no contexto da página
           func: openShipViewer
         });
-        
+
         console.log('Viewer injected successfully');
         window.close();
       } else {
@@ -150,6 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             chrome.scripting.executeScript({
               target: { tabId: newTab.id },
+              world: 'MAIN', // acessa window.RWXShipViewer, definido no contexto da página
               func: openShipViewer
             }).then(() => {
               console.log('Viewer injected in new tab');
@@ -184,36 +211,67 @@ document.addEventListener('DOMContentLoaded', () => {
     window.close();
   });
 
-  // Keybind selector
-  const keybindSelect = document.getElementById('keybindSelect');
+  // Keybind: dropdown customizado (controle total de estilo e barra de rolagem fina)
   const KEYBIND_KEY = 'rwx_keybind_key';
+  const kbWidget = document.getElementById('keybindWidget');
+  const kbTrigger = document.getElementById('keybindTrigger');
+  const kbMenu = document.getElementById('keybindMenu');
+  const kbValue = document.getElementById('keybindValue');
 
-  // Carregar keybind salvo
-  chrome.storage.local.get([KEYBIND_KEY], (result) => {
-    const savedKey = result[KEYBIND_KEY] || 'S';
-    keybindSelect.value = savedKey;
-  });
+  // opções: A-Z e 0-9
+  const kbKeys = [];
+  for (let c = 65; c <= 90; c++) kbKeys.push(String.fromCharCode(c));
+  for (let d = 0; d <= 9; d++) kbKeys.push(String(d));
 
-  // Salvar e aplicar keybind
-  keybindSelect.addEventListener('change', async () => {
-    const selectedKey = keybindSelect.value;
-    
-    await chrome.storage.local.set({ [KEYBIND_KEY]: selectedKey });
-    console.log('Keybind updated to: Ctrl+Shift+' + selectedKey);
-    
+  let currentKey = 'S';
+
+  function renderKbMenu() {
+    kbMenu.innerHTML = '';
+    kbKeys.forEach(k => {
+      const item = document.createElement('div');
+      item.className = 'rwx-kb-item' + (k === currentKey ? ' selected' : '');
+      item.textContent = k;
+      item.addEventListener('click', () => selectKey(k));
+      kbMenu.appendChild(item);
+    });
+  }
+
+  async function selectKey(k) {
+    currentKey = k;
+    kbValue.textContent = k;
+    renderKbMenu();
+    kbWidget.classList.remove('open');
+    await chrome.storage.local.set({ [KEYBIND_KEY]: k });
+    console.log('Keybind updated to: Ctrl+Shift+' + k);
     // Enviar para todas as abas
     const tabs = await chrome.tabs.query({});
     for (const tab of tabs) {
-      try {
-        await chrome.tabs.sendMessage(tab.id, {
-          action: 'updateKeybind',
-          key: selectedKey
-        });
-      } catch (error) {
-        // Ignora erros
-      }
+      try { await chrome.tabs.sendMessage(tab.id, { action: 'updateKeybind', key: k }); }
+      catch (error) { /* ignora */ }
+    }
+  }
+
+  kbTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const willOpen = !kbWidget.classList.contains('open');
+    kbWidget.classList.toggle('open', willOpen);
+    if (willOpen) {
+      const sel = kbMenu.querySelector('.rwx-kb-item.selected');
+      if (sel) sel.scrollIntoView({ block: 'nearest' });
     }
   });
+  // fecha ao clicar fora
+  document.addEventListener('click', (e) => {
+    if (!kbWidget.contains(e.target)) kbWidget.classList.remove('open');
+  });
+
+  // carrega o keybind salvo
+  chrome.storage.local.get([KEYBIND_KEY], (result) => {
+    currentKey = result[KEYBIND_KEY] || 'S';
+    kbValue.textContent = currentKey;
+    renderKbMenu();
+  });
+  renderKbMenu();
 
   document.getElementById("donateBtn").addEventListener("click", () => {
     window.open(
@@ -225,31 +283,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
-// Função que será injetada na página para abrir/toggle o viewer
+// Função injetada no MUNDO DA PÁGINA (world: 'MAIN') para abrir SEMPRE a tabela do viewer.
+// Não clica no botão flutuante de propósito: o botão respeita a ação configurada
+// (viewer ou upgrades), mas este botão do popup deve sempre abrir o Ship Viewer.
 function openShipViewer() {
-  // Clicar no botão flutuante que já existe na página (toggle automático)
-  const button = document.getElementById('rwx-ship-viewer-button');
-  
-  if (button) {
-    button.click();
-    console.log('Clicked floating button to toggle viewer');
-  } else {
-    // Se o botão não existir ainda, aguardar e tentar toggle via API
-    let attempts = 0;
-    const maxAttempts = 40;
-    
-    const checkAndToggle = () => {
-      if (window.RWXShipViewer && typeof window.RWXShipViewer.toggle === 'function') {
-        window.RWXShipViewer.toggle();
-        console.log('Toggled viewer via API after', attempts, 'attempts');
-      } else if (attempts < maxAttempts) {
-        attempts++;
-        setTimeout(checkAndToggle, 250);
-      } else {
-        console.warn('Viewer not found after', maxAttempts, 'attempts');
-      }
-    };
-    
-    checkAndToggle();
-  }
+  let attempts = 0;
+  const maxAttempts = 40;
+  const tryOpen = () => {
+    if (window.RWXShipViewer && typeof window.RWXShipViewer.open === 'function') {
+      window.RWXShipViewer.open();
+      console.log('RWX Ship Viewer aberto via API');
+    } else if (attempts < maxAttempts) {
+      attempts++;
+      setTimeout(tryOpen, 250);
+    } else {
+      console.warn('RWXShipViewer não encontrado após', maxAttempts, 'tentativas');
+    }
+  };
+  tryOpen();
 }
