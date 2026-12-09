@@ -33,7 +33,7 @@
 
 | Main View | Media Gallery | Ship Details |
 |-----------|--------------|---------------|
-| <img width="237" height="148" alt="1" src="https://github.com/user-attachments/assets/0b9c806a-c7c8-496f-bf18-73d38e91e808" /> | <img width="237" height="148" alt="2" src="https://github.com/user-attachments/assets/a910bf9d-acc9-455e-941b-344caf008d19" /> | <img width="1280" height="800" alt="6" src="https://github.com/user-attachments/assets/2872c763-299a-4b6e-a1a1-d42cdf298250" />
+| <img width="237" height="148" alt="1" src="https://github.com/user-attachments/assets/0b9c806a-c7c8-496f-bf18-73d38e91e808" /> | <img width="237" height="148" alt="2" src="https://github.com/user-attachments/assets/a910bf9d-acc9-455e-941b-344caf008d19" /> | <img width="237" height="148" alt="3" src="https://github.com/user-attachments/assets/2872c763-299a-4b6e-a1a1-d42cdf298250" />
 
 
 
