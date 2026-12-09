@@ -33,17 +33,13 @@
 
 | Main View | Media Gallery | Ship Details |
 |-----------|--------------|---------------|
-| <img width="237" height="148" alt="1" src="https://github.com/user-attachments/assets/0b9c806a-c7c8-496f-bf18-73d38e91e808" />
- | <img width="237" height="148" alt="2" src="https://github.com/user-attachments/assets/a910bf9d-acc9-455e-941b-344caf008d19" />
- | <img width="237" height="148" alt="3" src="https://github.com/user-attachments/assets/0d657d08-a509-4b42-b28a-a69f698cee84" />
+| <img width="237" height="148" alt="1" src="https://github.com/user-attachments/assets/0b9c806a-c7c8-496f-bf18-73d38e91e808" /> | <img width="237" height="148" alt="2" src="https://github.com/user-attachments/assets/a910bf9d-acc9-455e-941b-344caf008d19" /> | <img width="237" height="148" alt="3" src="https://github.com/user-attachments/assets/0d657d08-a509-4b42-b28a-a69f698cee84" />
 
 
 
 | Executive Hangar Timer | Holo Viewer | CCU Availability History |
 |------------------|---------------|--------------|
-| <img width="237" height="148" alt="4" src="https://github.com/user-attachments/assets/d0654be8-7a57-4c60-8564-668619894b43" />
- | <img width="237" height="148" alt="5" src="https://github.com/user-attachments/assets/9653e40c-a8a6-442d-a1ef-19b4e791783a" />
- | <img width="237" height="148" alt="6" src="https://github.com/user-attachments/assets/039784aa-d4d7-439f-a63e-ed6609edeba7" />
+| <img width="237" height="148" alt="4" src="https://github.com/user-attachments/assets/d0654be8-7a57-4c60-8564-668619894b43" /> | <img width="237" height="148" alt="5" src="https://github.com/user-attachments/assets/9653e40c-a8a6-442d-a1ef-19b4e791783a" /> | <img width="237" height="148" alt="6" src="https://github.com/user-attachments/assets/039784aa-d4d7-439f-a63e-ed6609edeba7" />
 
 
 ---
