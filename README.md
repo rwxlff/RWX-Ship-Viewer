@@ -33,12 +33,18 @@
 
 | Main View | Media Gallery | Ship Details |
 |-----------|--------------|---------------|
-| <img width="288" height="180" alt="img1" src="https://github.com/user-attachments/assets/631f0ce7-9828-48a0-8fdc-ab1b670ceb65" /> | <img width="288" height="180" alt="img2" src="https://github.com/user-attachments/assets/20894146-cdf8-4cf7-9288-ed103a0a72a2" /> | <img width="288" height="180" alt="img3" src="https://github.com/user-attachments/assets/5cf0c954-fcd0-47d1-851f-6688da102560" />
+| <img width="1280" height="800" alt="1" src="https://github.com/user-attachments/assets/0b9c806a-c7c8-496f-bf18-73d38e91e808" />
+ | <img width="1280" height="800" alt="2" src="https://github.com/user-attachments/assets/a910bf9d-acc9-455e-941b-344caf008d19" />
+ | <img width="1280" height="800" alt="4" src="https://github.com/user-attachments/assets/0d657d08-a509-4b42-b28a-a69f698cee84" />
 
 
-| Executive Hangar Timer | Favorites System | Smart Search and Filters |
+
+| Executive Hangar Timer | Holo Viewer | CCU Availability History |
 |------------------|---------------|--------------|
-| <img width="288" height="180" alt="img4" src="https://github.com/user-attachments/assets/7121604e-a1e0-41e8-962d-3c0833ed0929" /> | <img width="288" height="180" alt="img5" src="https://github.com/user-attachments/assets/2088f8f3-31ab-4e67-8548-fc558fc442f7" /> | <img width="288" height="180" alt="img6" src="https://github.com/user-attachments/assets/43eb8bab-2846-4363-8953-3c91e46dae0d" />
+| <img width="1280" height="800" alt="5" src="https://github.com/user-attachments/assets/d0654be8-7a57-4c60-8564-668619894b43" />
+ | <img width="1280" height="800" alt="3" src="https://github.com/user-attachments/assets/9653e40c-a8a6-442d-a1ef-19b4e791783a" />
+ | <img width="1280" height="800" alt="4" src="https://github.com/user-attachments/assets/039784aa-d4d7-439f-a63e-ed6609edeba7" />
+
 
 ---
 
