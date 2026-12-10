@@ -151,7 +151,7 @@ For ships that have one, a timeline of the ship's development (most recent first
 - YouTube — links to each ship's official promotional videos
 - GitHub — the project's own public data files
 
-For full details, see the [Privacy Policy](https://github.com/rwxlff/RWX-Ship-Viewer/blob/main/PRIVACY.md).
+For full details, see the [Privacy Policy](https://github.com/rwxlff/RWX-Ship-Viewer/blob/main/PRIVACY_POLICY.md).
 
 ---
 
@@ -206,7 +206,7 @@ RWX-Ship-Viewer/
 │   └── icon128.png
 ├── README.md               # This file
 ├── LICENSE                 # MIT License
-└── PRIVACY.md              # Privacy Policy
+└── PRIVACY_POLICY.md       # Privacy Policy
 ```
 
 ---
