@@ -1121,9 +1121,26 @@
       window.open(url, '_blank', 'noopener');
     }
   }
+  // deriva os tokens de variante para distinguir naves da mesma linha (base + variantes com 2º nome).
+  // "irmãs" = naves com a MESMA 1ª palavra e nome diferente (ex.: Sabre / Sabre Raven / Sabre Raven EX).
+  // requireTokens: tokens curtos próprios (2 letras, ex.: "ex"/"rn"/"qi") que o vídeo DEVE conter.
+  // excludeTokens: tokens das OUTRAS variantes que não podem estar no TÍTULO do vídeo.
+  function rwxVariantTokens(name) {
+    const COMMON = new Set(['mk', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'the', 'and', 'for', 'of', 'a', 'an']);
+    const toks = (s) => (s || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    const my = toks(name); const mySet = new Set(my); const base = my[0] || '';
+    const sibs = (allShips || []).map(s => s && s.name).filter(n => n && toks(n)[0] === base && n.toLowerCase() !== name.toLowerCase());
+    if (!sibs.length) return { requireTokens: [], excludeTokens: [] };     // sem irmãs -> sem filtro
+    const excl = new Set();
+    sibs.forEach(n => toks(n).forEach(t => { if (!mySet.has(t) && !COMMON.has(t) && t.length >= 2) excl.add(t); }));
+    // exige só os tokens curtos (2 letras, sem dígito) do próprio nome: distinguem variantes como "EX"/"RN"
+    const require = my.filter(t => t.length === 2 && !COMMON.has(t) && !/\d/.test(t));
+    return { requireTokens: require, excludeTokens: [...excl] };
+  }
   // pede ao content.js/background o 1º vídeo do canal oficial da CIG para o nome da nave.
   // galeria de vídeos do canal da CIG (lista de {id, title})
   function rwxFetchYtVideos(query) {
+    const variant = rwxVariantTokens(query);
     return new Promise((resolve) => {
       const reqId = 'ytv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
       const to = setTimeout(() => { window.removeEventListener('message', h); resolve([]); }, 15000);
@@ -1135,7 +1152,7 @@
         resolve((d.success && Array.isArray(d.videos)) ? d.videos : []);
       }
       window.addEventListener('message', h);
-      window.postMessage({ type: 'FETCH_YT_VIDEOS', query: query, reqId: reqId }, '*');
+      window.postMessage({ type: 'FETCH_YT_VIDEOS', query: query, reqId: reqId, requireTokens: variant.requireTokens, excludeTokens: variant.excludeTokens }, '*');
     });
   }
   // data de publicação de um vídeo (sob demanda)
@@ -1811,37 +1828,65 @@
     const setHist = (a) => { try { localStorage.setItem(HIST_KEY, JSON.stringify(a.slice(0, 8))); } catch (e) {} };
     const addHist = (v) => { v = (v || '').trim(); if (!v) return; const a = getHist().filter(x => x.toLowerCase() !== v.toLowerCase()); a.unshift(v); setHist(a); };
     const delHist = (v) => setHist(getHist().filter(x => x !== v));
-    const hideHist = () => { histBox.style.display = 'none'; };
+    // listas flutuantes (histórico + selects dos filtros) que devem fechar ao rolar a tabela
+    const rwxCloseFloaters = [];
+    let histSuppressed = false; // após rolar a tabela, o histórico só reabre ao digitar ou usar as setas
+    let histItems = [];   // valores atualmente listados (para navegação por teclado)
+    let histRows = [];    // elementos <div> das linhas (para destacar)
+    let histSel = -1;     // índice selecionado via setas (-1 = nenhum)
+    const hideHist = () => { histBox.style.display = 'none'; histSel = -1; };
+    const applyHistHighlight = () => {
+      histRows.forEach((r, i) => { r.style.background = (i === histSel) ? 'rgba(64,169,255,0.22)' : 'transparent'; });
+      if (histSel >= 0 && histRows[histSel]) histRows[histSel].scrollIntoView({ block: 'nearest' });
+    };
+    const commitHist = (v) => { searchInput.value = v; addHist(v); applyFilters(); saveSettings(); hideHist(); };
     const renderHist = () => {
       const q = searchInput.value.trim().toLowerCase();
       let items = getHist();
       if (q) items = items.filter(x => x.toLowerCase().includes(q) && x.toLowerCase() !== q); // filtra pelo que já foi digitado
       if (!items.length) { hideHist(); return; }
-      histBox.innerHTML = '';
-      items.forEach(v => {
+      histBox.innerHTML = ''; histItems = items.slice(); histRows = []; histSel = -1;
+      items.forEach((v, idx) => {
         const row = document.createElement('div');
         row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:5px;cursor:pointer;color:#dfeefb;font-size:12px;';
-        row.onmouseenter = () => row.style.background = 'rgba(64,169,255,0.12)';
-        row.onmouseleave = () => row.style.background = 'transparent';
+        // hover sincroniza com a seleção por teclado
+        row.onmouseenter = () => { histSel = idx; applyHistHighlight(); };
+        row.onmouseleave = () => { histSel = -1; applyHistHighlight(); };
         const txt = document.createElement('span');
         txt.textContent = v; txt.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
         // mousedown + preventDefault: seleciona sem o blur esconder o menu antes do clique
-        txt.onmousedown = (e) => { e.preventDefault(); searchInput.value = v; addHist(v); applyFilters(); saveSettings(); hideHist(); };
+        txt.onmousedown = (e) => { e.preventDefault(); commitHist(v); };
         const del = document.createElement('span');
         del.textContent = '×'; del.title = 'Remove from history';
         del.style.cssText = 'flex-shrink:0;color:#7fa8c4;font-size:16px;line-height:1;padding:0 4px;cursor:pointer;';
         del.onmouseenter = () => del.style.color = '#ff6b6b';
         del.onmouseleave = () => del.style.color = '#7fa8c4';
         del.onmousedown = (e) => { e.preventDefault(); e.stopPropagation(); delHist(v); renderHist(); };
-        row.appendChild(txt); row.appendChild(del); histBox.appendChild(row);
+        row.appendChild(txt); row.appendChild(del); histBox.appendChild(row); histRows.push(row);
       });
       histBox.style.display = 'block';
     };
-    searchInput.addEventListener('focus', renderHist);
+    searchInput.addEventListener('focus', () => { if (!histSuppressed) renderHist(); }); // após rolar, foco sozinho não reabre
     searchInput.addEventListener('blur', () => { addHist(searchInput.value); setTimeout(hideHist, 150); }); // registra a busca ao sair
+    // fechar o histórico ao rolar a tabela; só reabre ao digitar ou navegar com as setas
+    rwxCloseFloaters.push(() => { hideHist(); histSuppressed = true; });
     searchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { addHist(searchInput.value); hideHist(); }
-      else if (e.key === 'Escape') { hideHist(); }
+      const open = histBox.style.display !== 'none' && histRows.length > 0;
+      if (e.key === 'ArrowDown') {
+        histSuppressed = false;                        // setas reabrem o histórico
+        if (!open) renderHist();                       // abre a lista se estiver fechada
+        if (histRows.length) { e.preventDefault(); histSel = Math.min(histSel + 1, histRows.length - 1); applyHistHighlight(); }
+      } else if (e.key === 'ArrowUp') {
+        histSuppressed = false;
+        if (!open) { renderHist(); if (histRows.length) { e.preventDefault(); histSel = histRows.length - 1; applyHistHighlight(); } }
+        else { e.preventDefault(); histSel = Math.max(histSel - 1, 0); applyHistHighlight(); }
+      } else if (e.key === 'Enter') {
+        if (open && histSel >= 0) { e.preventDefault(); commitHist(histItems[histSel]); } // usa o item destacado
+        else { addHist(searchInput.value); hideHist(); }
+      } else if (e.key === 'Escape') {
+        if (open) { e.preventDefault(); e.stopPropagation(); hideHist(); } // Esc só fecha a lista; a janela continua aberta
+        // lista já fechada -> não trata: o Esc global fecha a janela
+      }
     });
 
     const clearBtn = document.createElement('button');
@@ -2072,6 +2117,7 @@
       };
       const openP = () => { build(); panel.style.display = 'block'; box.style.borderColor = '#40a9ff'; open = true; };
       const close = () => { panel.style.display = 'none'; box.style.borderColor = 'rgba(64,169,255,0.3)'; open = false; };
+      rwxCloseFloaters.push(close); // fecha o dropdown ao rolar a tabela
       box.onclick = () => { open ? close() : openP(); };
       box.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); box.onclick(); } else if (e.key === 'Escape') close(); };
       document.addEventListener('mousedown', (e) => { if (open && !wrap.contains(e.target)) close(); }, true);
@@ -2113,6 +2159,9 @@
       overflow: 'auto',
       position: 'relative'
     });
+
+    // ao rolar a tabela, fecha as listas flutuantes (histórico da busca + dropdowns dos filtros)
+    tableContainer.addEventListener('scroll', () => { rwxCloseFloaters.forEach(fn => { try { fn(); } catch (e) {} }); }, { passive: true });
 
     // segurar e arrastar para rolar horizontalmente (não interfere no clique de expandir/botões)
     (() => {
@@ -3785,6 +3834,7 @@
     searchInput.addEventListener('input', () => {
       applyFilters();
       saveSettings();
+      histSuppressed = false;   // digitar reabre o histórico (mesmo após rolar a tabela)
       renderHist(); // atualiza/filtra as sugestões do histórico enquanto digita
     });
     manufacturerSelect.addEventListener('change', () => {

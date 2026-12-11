@@ -511,6 +511,21 @@
           });
           g.restore();
         }
+        // rodapé do PRINT (só na imagem): nome da nave ao centro (destacado) + link curto à direita
+        {
+          const s = scale, by = bh - 14 * s;
+          g.save();
+          g.textBaseline = 'alphabetic'; g.shadowColor = '#000'; g.shadowBlur = 3 * s; g.shadowOffsetY = s;
+          const nm = (currentShip && currentShip.name) ? currentShip.name : '';
+          if (nm) { // nome completo da nave, centralizado e em destaque
+            g.textAlign = 'center'; g.font = '700 ' + (18 * s) + 'px Electrolize, Arial, sans-serif'; g.fillStyle = '#eaf6ff';
+            g.fillText(nm, bw / 2, by);
+          }
+          // link curto para a extensão, alinhado à direita
+          g.textAlign = 'right'; g.font = '700 ' + (13 * s) + 'px Electrolize, Arial, sans-serif'; g.fillStyle = '#8fd0ff';
+          g.fillText('bit.ly/shipviewer', bw - 14 * s, by);
+          g.restore();
+        }
         const blob = await new Promise(res => out.toBlob(res, 'image/png'));
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
         btnShot.textContent = '✓';

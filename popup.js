@@ -1,8 +1,9 @@
 // popup.js - Script do popup da extensão
 
 document.addEventListener('DOMContentLoaded', () => {
-  // versão exibida vem do manifest (nunca mais dessincroniza)
-  try { const vEl = document.getElementById('rwx-version'); if (vEl) vEl.textContent = 'v' + chrome.runtime.getManifest().version; } catch (e) {}
+  // versão exibida vem do manifest (nunca mais dessincroniza); aqui mostramos só os 3 primeiros dígitos
+  // (o manifest tem 4 dígitos, ex.: 1.1.0.1000 — o 4º fica visível só em opera://extensions)
+  try { const vEl = document.getElementById('rwx-version'); if (vEl) vEl.textContent = 'v' + chrome.runtime.getManifest().version.split('.').slice(0, 3).join('.'); } catch (e) {}
   const openViewerBtn = document.getElementById('openViewer');
   const openRSIBtn = document.getElementById('openRSI');
   const toggleButton = document.getElementById('toggleButton');

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RWX Ship Viewer",
-  "version": "1.1.0",
+  "version": "1.1.0.1001",
   "description": "Browse every Star Citizen ship with specs, prices, media and 3D models, directly on the RSI website.",
   "permissions": [
     "activeTab",

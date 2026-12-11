@@ -149,7 +149,7 @@
     if (event.data.type === 'FETCH_YT_VIDEOS') {
       const reqId = event.data.reqId;
       try {
-        const response = await chrome.runtime.sendMessage({ action: 'fetchYtVideos', query: event.data.query });
+        const response = await chrome.runtime.sendMessage({ action: 'fetchYtVideos', query: event.data.query, requireTokens: event.data.requireTokens, excludeTokens: event.data.excludeTokens });
         window.postMessage({
           type: 'YT_VIDEOS_RESPONSE',
           reqId: reqId,
