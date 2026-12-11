@@ -1,18 +1,27 @@
 name: Build extension package
 
-# Gera um .zip pronto para "Carregar sem compactação" (load unpacked) e o anexa ao release.
-# Dispara ao enviar uma tag "vX.Y.Z" (ex.: git tag v1.1.0 && git push origin v1.1.0)
-# ou manualmente pela aba Actions (workflow_dispatch), informando a tag.
+# Gera o .zip da extensão e publica/atualiza um release a CADA push na main que
+# altere arquivos de runtime. A versão vem do manifest.json (ex.: 1.1.0.1001 -> tag v1.1.0.1001).
+# Os commits automáticos de dados (ccu-history) NÃO disparam este workflow (filtro de paths abaixo).
+# Também pode ser disparado manualmente pela aba Actions (workflow_dispatch).
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    paths:
+      - 'manifest.json'
+      - 'background.js'
+      - 'content.js'
+      - 'popup.html'
+      - 'popup.js'
+      - 'timer.js'
+      - 'ship-viewer.js'
+      - 'holo3d.js'
+      - 'uex-api.js'
+      - 'scwiki-api.js'
+      - 'lib/**'
+      - 'icons/**'
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Tag da versão (ex.: v1.1.0)'
-        required: true
 
 permissions:
   contents: write
@@ -26,8 +35,9 @@ jobs:
       - name: Build unpacked extension zip
         run: |
           set -e
-          REF="${{ github.event.inputs.tag || github.ref_name }}"
-          VERSION="${REF#v}"
+          # versão lida direto do manifest (4 dígitos, ex.: 1.1.0.1001)
+          VERSION="$(node -p "require('./manifest.json').version")"
+          TAG="v${VERSION}"
           OUT="RWX-Ship-Viewer-${VERSION}.zip"
           # apenas os arquivos de runtime da extensao (manifest na raiz do zip)
           zip -r "$OUT" \
@@ -36,17 +46,19 @@ jobs:
             lib icons \
             -x '*/.*'
           echo "OUT=$OUT" >> "$GITHUB_ENV"
-          echo "REF=$REF" >> "$GITHUB_ENV"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
 
       - name: Create or update release with the zip
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          if gh release view "$REF" >/dev/null 2>&1; then
-            gh release upload "$REF" "$OUT" --clobber
+          # se já existe release para esta versão, só substitui o zip; senão, cria.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$OUT" --clobber
           else
-            gh release create "$REF" "$OUT" \
-              --title "RWX Ship Viewer $REF" \
+            gh release create "$TAG" "$OUT" \
+              --title "RWX Ship Viewer $TAG" \
+              --target "$GITHUB_SHA" \
               --generate-notes
           fi
