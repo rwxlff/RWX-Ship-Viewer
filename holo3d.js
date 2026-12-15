@@ -523,7 +523,7 @@
           }
           // link curto para a extensão, alinhado à direita
           g.textAlign = 'right'; g.font = '700 ' + (13 * s) + 'px Electrolize, Arial, sans-serif'; g.fillStyle = '#8fd0ff';
-          g.fillText('bit.ly/shipviewer', bw - 14 * s, by);
+          g.fillText('rwx.tools/shipviewer', bw - 14 * s, by);
           g.restore();
         }
         const blob = await new Promise(res => out.toBlob(res, 'image/png'));
