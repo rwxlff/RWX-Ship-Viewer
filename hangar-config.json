@@ -1,6 +1,6 @@
   {
-    "initial_open_time": "2026-11-12T19:01:40.977Z",
+    "initial_open_time": "2026-12-23T23:49:17.924Z",
     "cycle_drift_ms": 279,
-    "patch": "4.10.3-LIVE.13220821",
-    "calibrated": "2026-12-10"
+    "patch": "5.0.0-LIVE.13486822",
+    "calibrated": "2026-12-23"
   }
